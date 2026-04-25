@@ -1,0 +1,295 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .page {
+    min-height: 580px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: #f5f0e8;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  canvas#rain {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(140,130,110,0.3) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .scanline {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent, transparent 3px, rgba(0,0,0,0.012) 3px, rgba(0,0,0,0.012) 4px);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .card {
+    width: 100%; max-width: 360px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; z-index: 2;
+  }
+
+  .avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.15);
+    background: rgba(255,255,255,0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #999;
+    margin-bottom: 1rem; text-align: center; line-height: 1.4;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .username { font-size: 18px; color: #1a1a1a; margin-bottom: 0.3rem; letter-spacing: 2px; text-transform: lowercase; }
+  .bio { font-size: 11px; color: #888; margin-bottom: 0.3rem; letter-spacing: 1px; text-align: center; }
+  .timestamp { font-size: 10px; color: #bbb; margin-bottom: 1.5rem; letter-spacing: 0.5px; }
+
+  .working-on-block {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.65);
+    border-radius: 10px;
+    padding: 11px 14px;
+    background: rgba(255,255,255,0.38);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    margin-bottom: 1.2rem;
+    min-height: 48px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 10px rgba(0,0,0,0.06);
+  }
+
+  .working-label { font-size: 9px; color: #b0a898; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .working-text { font-size: 13px; color: #1a1a1a; letter-spacing: 1px; min-height: 18px; }
+
+  .cursor {
+    display: inline-block; width: 7px; height: 13px;
+    background: #1a1a1a; margin-left: 2px; vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .links { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+
+  .link-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 10px;
+    background: rgba(255,255,255,0.42);
+    border: 1px solid rgba(255,255,255,0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #1a1a1a; font-size: 12px;
+    letter-spacing: 1.5px; text-transform: lowercase;
+    text-decoration: none;
+    transition: background 0.2s;
+    font-family: 'Share Tech Mono', monospace;
+    width: 100%;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .link-btn:hover { background: rgba(255,255,255,0.62); }
+
+  .link-icon {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: rgba(26,26,26,0.82);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .link-icon svg { width: 12px; height: 12px; fill: #f5f0e8; }
+  .link-label { flex: 1; }
+  .link-sub { font-size: 10px; color: #aaa; margin-top: 1px; letter-spacing: 0.5px; }
+  .link-arrow { font-size: 11px; color: #c0b8a8; }
+
+  .divider { width: 100%; display: flex; align-items: center; gap: 8px; margin-bottom: 1.2rem; }
+  .div-line { flex: 1; height: 1px; background: rgba(0,0,0,0.08); }
+  .div-text { font-size: 9px; color: #b0a898; letter-spacing: 2px; text-transform: uppercase; }
+
+  .music-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 10px;
+    background: rgba(26,26,26,0.78);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #f5f0e8; font-size: 12px; letter-spacing: 1.5px;
+    text-transform: lowercase; text-decoration: none;
+    width: 100%; font-family: 'Share Tech Mono', monospace;
+    transition: opacity 0.2s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .music-btn:hover { opacity: 0.78; }
+
+  .music-icon {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .music-icon svg { width: 12px; height: 12px; fill: #f5f0e8; }
+
+  .footer { margin-top: 2rem; font-size: 9px; color: #b0a898; letter-spacing: 2px; text-align: center; text-transform: lowercase; }
+  .footer-dot { color: #ccc; margin: 0 6px; }
+
+  @keyframes flicker {
+    0%, 95%, 97%, 100% { opacity: 1; }
+    96% { opacity: 0.4; }
+    98% { opacity: 0.85; }
+  }
+  .page { animation: flicker 8s infinite; }
+</style>
+
+<div class="page">
+  <canvas id="rain"></canvas>
+  <div class="vignette"></div>
+  <div class="scanline"></div>
+
+  <div class="card">
+    <div class="avatar">link<br>here</div>
+    <div class="username">flo.ey</div>
+    <div class="bio">you weren't supposed to find this</div>
+    <div class="timestamp">last seen — somewhere</div>
+
+    <div class="working-on-block">
+      <div class="working-label">working on</div>
+      <div class="working-text">
+        <span id="typed-text"></span><span class="cursor"></span>
+      </div>
+    </div>
+
+    <div class="links">
+      <a class="link-btn" href="https://discord.com/users/kylvj" target="_blank">
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.079.11 18.1.128 18.115a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 13.77 13.77 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        </div>
+        <div class="link-label">discord<div class="link-sub">kylvj</div></div>
+        <div class="link-arrow">→</div>
+      </a>
+
+      <a class="link-btn" href="https://instagram.com/vercicelle" target="_blank">
+        <div class="link-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </div>
+        <div class="link-label">instagram<div class="link-sub">@vercicelle</div></div>
+        <div class="link-arrow">→</div>
+      </a>
+    </div>
+
+    <div class="divider">
+      <div class="div-line"></div>
+      <div class="div-text">now playing</div>
+      <div class="div-line"></div>
+    </div>
+
+    <a class="music-btn" href="https://music.youtube.com/playlist?list=PLZQcztc-Jc4neGs7Y4uAyA0APuZGRqZVw" target="_blank">
+      <div class="music-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+      </div>
+      <div class="link-label">
+        my playlist
+        <div class="link-sub" style="color:rgba(245,240,232,0.4);">youtube music</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+    <div class="footer">
+      last state<span class="footer-dot">·</span>i miss her
+    </div>
+  </div>
+</div>
+
+<script>
+  const items = [
+    "SMAN2Projects",
+    "self-improvement",
+    "getting better grades",
+    "being better",
+    "building my future",
+    "finding my place"
+  ];
+
+  let current = 0, charIndex = 0, deleting = false;
+  const el = document.getElementById('typed-text');
+
+  function type() {
+    const word = items[current];
+    if (!deleting) {
+      el.textContent = word.slice(0, charIndex + 1);
+      charIndex++;
+      if (charIndex === word.length) {
+        deleting = true;
+        setTimeout(type, 2800);
+        return;
+      }
+      setTimeout(type, 75);
+    } else {
+      el.textContent = word.slice(0, charIndex - 1);
+      charIndex--;
+      if (charIndex === 0) {
+        deleting = false;
+        current = (current + 1) % items.length;
+        setTimeout(type, 400);
+        return;
+      }
+      setTimeout(type, 40);
+    }
+  }
+
+  type();
+
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+  resize();
+
+  const drops = Array.from({ length: 80 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    len: Math.random() * 18 + 8,
+    speed: Math.random() * 1.8 + 0.8,
+    opacity: Math.random() * 0.5 + 0.15,
+    width: Math.random() * 0.6 + 0.3,
+  }));
+
+  function drawRain() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drops.forEach(d => {
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.len * 0.15, d.y + d.len);
+      ctx.strokeStyle = `rgba(80, 70, 55, ${d.opacity})`;
+      ctx.lineWidth = d.width;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      d.y += d.speed;
+      if (d.y > canvas.height + d.len) {
+        d.y = -d.len;
+        d.x = Math.random() * canvas.width;
+        d.opacity = Math.random() * 0.5 + 0.15;
+      }
+    });
+    requestAnimationFrame(drawRain);
+  }
+
+  drawRain();
+</script>
